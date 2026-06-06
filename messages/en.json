@@ -123,10 +123,10 @@
   },
   "landing": {
     "hero": {
-      "titleLine1": "Build Your AI App",
-      "titleLine2": "In Record Time",
-      "subtitle": "A production-ready AI SaaS framework with auth, billing, payments, and AI chat built in.",
-      "subtitleAccent": "Focus on your core feature. We handle the rest."
+      "titleLine1": "Velobase",
+      "titleLine2": "Deposition AI",
+      "subtitle": "Private, persistent AI-powered system for expert witnesses to search, compare, and analyze prior testimony across cases.",
+      "subtitleAccent": "Upload transcripts. Instantly find citations. Never contradict yourself."
     }
   },
   "account": {

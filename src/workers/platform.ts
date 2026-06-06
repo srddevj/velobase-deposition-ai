@@ -9,6 +9,7 @@ import {
   processSubscriptionMonthlyCreditsJob,
   subscriptionMonthlyCreditsScheduler,
 } from "./processors/subscription-monthly-credits";
+import { getDepositionsWorkerContributions } from "@/modules/depositions/worker";
 
 export function getPlatformWorkerContributions(): WorkerContribution[] {
   return [
@@ -32,5 +33,6 @@ export function getPlatformWorkerContributions(): WorkerContribution[] {
       },
       scheduler: staleJobCleanupScheduler,
     },
+    ...getDepositionsWorkerContributions(),
   ];
 }

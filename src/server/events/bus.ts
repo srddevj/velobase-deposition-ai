@@ -53,6 +53,11 @@ export type EventPayload = {
   "fraud:efw": {
     warning: unknown;
   };
+  "deposition:uploaded": {
+    depositionId: string;
+    userId: string;
+    fileUrl: string;
+  };
 };
 
 type Handler<T> = (payload: T) => Promise<void>;

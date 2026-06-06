@@ -1,11 +1,13 @@
 generator client {
-  provider      = "prisma-client-js"
-  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "debian-openssl-1.1.x", "debian-openssl-3.0.x"]
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters", "postgresqlExtensions"]
+  binaryTargets   = ["native", "linux-musl-openssl-3.0.x", "debian-openssl-1.1.x", "debian-openssl-3.0.x"]
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [vector]
 }
 
 enum UserOfferType {
@@ -245,6 +247,10 @@ model User {
   touchSchedules            TouchSchedule[]
   supportTickets            SupportTicket[]
   notificationPreferences   UserNotificationPreference[]
+
+  // Deposition Module
+  depositions              Deposition[]
+
   @@index([createdAt])
   @@index([deviceKeyAtSignup, createdAt])
   @@index([utmSource])
@@ -808,6 +814,69 @@ model PaymentTransaction {
   @@index([orderId])
   @@index([paymentId])
   @@map("payment_transactions")
+}
+
+// -----------------------------------------------------------------------------
+// Deposition Module Models
+// -----------------------------------------------------------------------------
+
+model Deposition {
+  id            String    @id @default(cuid())
+  userId        String    @map("user_id")
+  caseName      String?   @map("case_name")
+  caseDate      DateTime? @map("case_date")
+  city          String?
+  state         String?
+  retainingSide String?   @map("retaining_side")
+  status        String    @default("processing") // pending, processing, completed, error
+  fileUrl       String?   @map("file_url")
+  metadata      Json?
+  
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attorneys     Attorney[]
+  chunks        DepositionChunk[]
+
+  @@index([userId])
+  @@index([status])
+  @@map("depositions")
+}
+
+model Attorney {
+  id           String     @id @default(cuid())
+  depositionId String     @map("deposition_id")
+  name         String
+  role         String?    // e.g. "Opposing Counsel", "Plaintiff Counsel"
+  
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  deposition   Deposition @relation(fields: [depositionId], references: [id], onDelete: Cascade)
+
+  @@index([depositionId])
+  @@map("attorneys")
+}
+
+model DepositionChunk {
+  id           String     @id @default(cuid())
+  depositionId String     @map("deposition_id")
+  userId       String     @map("user_id")
+  page         Int?
+  lineStart    Int?       @map("line_start")
+  lineEnd      Int?       @map("line_end")
+  content      String
+  embedding    Unsupported("vector(1536)")?
+
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  deposition   Deposition @relation(fields: [depositionId], references: [id], onDelete: Cascade)
+
+  @@index([depositionId])
+  @@index([userId])
+  @@map("deposition_chunks")
 }
 
 // Billing accounts/records/freeze_records have been migrated to Velobase (external billing service).
